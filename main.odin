@@ -3,5 +3,9 @@ package main
 import "core:fmt"
 
 main :: proc() {
-	fmt.println("Hello World!");
+	chunk := Chunk{};
+  writeOp(&chunk, .Return);
+  
+  disassembleChunk(chunk, "test chunk");
+  freeChunk(&chunk);
 }
