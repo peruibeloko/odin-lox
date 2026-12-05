@@ -11,9 +11,9 @@ Chunk :: struct {
   constants: [dynamic]Value,
 }
 
-addConstant :: proc(chunk: ^Chunk, value: Value) -> int {
+addConstant :: proc(chunk: ^Chunk, value: Value) -> u8 {
   append(&chunk.constants, value)
-  return len(&chunk.constants) - 1
+  return cast(u8)len(&chunk.constants) - 1
 }
 
 writeOp :: proc(chunk: ^Chunk, op: OpCode, line: int) {
@@ -24,6 +24,11 @@ writeOp :: proc(chunk: ^Chunk, op: OpCode, line: int) {
 writeByte :: proc(chunk: ^Chunk, byte: u8, line: int) {
   append(&chunk.code, byte)
   append(&chunk.lines, line)
+}
+
+writeChunk :: proc {
+  writeOp,
+  writeByte,
 }
 
 freeChunk :: proc(chunk: ^Chunk) {
