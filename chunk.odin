@@ -1,4 +1,4 @@
-package main
+package lox
 
 OpCode :: enum u8 {
   Return,

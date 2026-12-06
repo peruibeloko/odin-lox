@@ -1,4 +1,4 @@
-package main
+package lox
 
 main :: proc() {
   chunk := Chunk{}
