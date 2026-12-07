@@ -2,6 +2,11 @@ package lox
 
 OpCode :: enum u8 {
   Return,
+  Negate,
+  Add,
+  Subtract,
+  Multiply,
+  Divide,
   Constant,
 }
 
