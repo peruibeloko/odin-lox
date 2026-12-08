@@ -1,11 +1,6 @@
 package lox
 
 import "core:fmt"
-VM :: struct {
-  chunk: Chunk,
-  ip:    int,
-  stack: [dynamic]Value,
-}
 
 InterpretResult :: enum {
   Ok,
@@ -13,20 +8,25 @@ InterpretResult :: enum {
   RuntimeError,
 }
 
-vm: VM
+VM :: struct {
+  chunk: Chunk,
+  ip:    int,
+  stack: [dynamic]Value,
+}
+
+vm: ^VM
 
 initVM :: proc() {
-  vm = {}
+  vm = new(VM)
 }
 
 freeVM :: proc() {
+  free(vm)
 }
 
-interpret :: proc(chunk: Chunk) -> InterpretResult {
-  vm.chunk = chunk
-  vm.ip = 0
-
-  return run()
+interpret :: proc(source: string) -> InterpretResult {
+  compile(source)
+  return .Ok
 }
 
 push :: proc(value: Value) {
@@ -53,7 +53,6 @@ readConst :: proc() -> Value {
 }
 
 run :: proc() -> InterpretResult {
-
   for {
     trace()
     switch instruction := readOp(); instruction {
@@ -62,22 +61,22 @@ run :: proc() -> InterpretResult {
       fmt.println()
       return .Ok
     case .Negate:
-      push(-pop().(f64))
+      push(-pop())
     case .Add:
-      b := pop().(f64)
-      a := pop().(f64)
+      b := pop()
+      a := pop()
       push(a + b)
     case .Subtract:
-      b := pop().(f64)
-      a := pop().(f64)
+      b := pop()
+      a := pop()
       push(a - b)
     case .Multiply:
-      b := pop().(f64)
-      a := pop().(f64)
+      b := pop()
+      a := pop()
       push(a * b)
     case .Divide:
-      b := pop().(f64)
-      a := pop().(f64)
+      b := pop()
+      a := pop()
       push(a / b)
     case .Constant:
       push(readConst())

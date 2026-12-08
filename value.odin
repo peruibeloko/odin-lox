@@ -1,9 +1,8 @@
 package lox
 
 import "core:fmt"
-Value :: union {
-  f64
-}
+
+Value :: f64
 
 printValue :: proc(value: Value) {
   fmt.printf("%g", value)
