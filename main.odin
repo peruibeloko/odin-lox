@@ -1,9 +1,12 @@
 package lox
 
+import "core:bufio"
 import "core:fmt"
+import "core:log"
 import "core:os"
 
 main :: proc() {
+  context.logger = log.create_console_logger()
   init_vm()
 
   if len(os.args) == 1 {
@@ -16,25 +19,27 @@ main :: proc() {
   }
 
   free_vm()
+  free_all(context.temp_allocator)
 }
 
 repl :: proc() {
-  line := make([]byte, 1024)
+  scanner: bufio.Scanner
+  stdin := os.to_stream(os.stdin)
+  bufio.scanner_init(&scanner, stdin, context.temp_allocator)
 
   for {
     fmt.printf("> ")
 
-    n, err := os.read(os.stdin, line[:])
+    if !bufio.scanner_scan(&scanner) { break }
 
-    if n == 0 {
-      fmt.println()
-      break
-    }
-
-    interpret(string(line[:n]))
+    line := bufio.scanner_text(&scanner)
+    
+    interpret(line)
   }
 
-  delete(line)
+  if err := bufio.scanner_error(&scanner); err != nil {
+    fmt.eprintln("error reading input: %v", err)
+  }
 }
 
 run_file :: proc(path: string) {
