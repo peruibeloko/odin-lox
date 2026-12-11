@@ -78,14 +78,21 @@ free_scanner :: proc() {
 }
 
 scan_token :: proc() -> Token {
+
   skip_whitespace()
+
   scanner.start = scanner.current
 
   if is_at_end() { return make_token(.Eof) }
 
+
   c := advance()
 
-  if (is_digit(c)) { return make_number() }
+
+  if (is_digit(c)) {
+
+    return make_number()
+  }
   if (is_alpha(c)) { return make_identifier() }
 
   switch c {
@@ -126,7 +133,12 @@ make_string :: proc() -> Token {
 }
 
 make_number :: proc() -> Token {
-  for is_digit(peek()) { advance() }
+
+  peekResult := peek()
+
+  for is_digit(peek()) {
+    advance()
+  }
 
   if peek() == '.' && is_digit(peek_next()) {
     advance()
@@ -204,6 +216,7 @@ advance :: proc() -> byte {
 
 @(private = "file")
 peek :: proc() -> byte {
+  if scanner.current >= len(scanner.source) { return 0 }
   return scanner.source[scanner.current]
 }
 

@@ -1,6 +1,7 @@
 package lox
 
 import "core:fmt"
+import "core:log"
 
 Interpret_Result :: enum {
   Ok,
@@ -61,7 +62,6 @@ read_const :: proc() -> Value {
 
 run :: proc() -> Interpret_Result {
   for {
-    trace()
     switch instruction := read_op(); instruction {
       case .Return:
         print_value(pop())
@@ -84,19 +84,11 @@ run :: proc() -> Interpret_Result {
         b := pop()
         a := pop()
         push(a / b)
-      case .Constant: push(read_const())
+      case .Constant:
+        push(read_const())
+      case: log.debugf("unknown opcode: %v", instruction)
+
     }
   }
   return .Ok
-}
-
-trace :: proc() {
-  fmt.printf("STACK          ")
-  for i := 0; i < len(vm.stack); i += 1 {
-    fmt.printf("[ ")
-    print_value(vm.stack[i])
-    fmt.printf(" ]")
-  }
-  fmt.println("\n")
-  disassemble_instruction(vm.chunk, vm.ip)
 }

@@ -5,5 +5,5 @@ import "core:fmt"
 Value :: f64
 
 print_value :: proc(value: Value) {
-  fmt.printf("%g", value)
+  fmt.printf("%v", value)
 }

@@ -9,7 +9,7 @@ Parser :: struct {
   panic_mode: bool,
 }
 
-parser: ^Parser
+parser := Parser{}
 
 error_at_current :: proc(message: string) {
   error_at(parser.current, message)
@@ -41,7 +41,7 @@ error_at :: proc(token: Token, message: string) {
 compile :: proc(source: string, chunk: ^Chunk) -> bool {
   init_scanner(source)
 
-  active_chunk = new(Chunk)
+  active_chunk = chunk
 
   parser.had_error = false
   parser.panic_mode = false
