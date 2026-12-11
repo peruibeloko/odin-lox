@@ -32,7 +32,7 @@ interpret :: proc(source: string) -> Interpret_Result {
   if !compile(source, chunk) { return .Compile_Error }
 
   vm.chunk = chunk^
-  vm.ip = 1
+  vm.ip = 0
 
   return run()
 }
