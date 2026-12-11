@@ -21,24 +21,17 @@ disassemble_instruction :: proc(chunk: Chunk, offset: int) -> int {
 
   instruction := chunk.code[offset]
 
-  switch cast(Op_Code)instruction {
-  case .Return:
-    return simple_instruction("OP_RETURN", offset)
-  case .Negate:
-    return simple_instruction("OP_NEGATE", offset)
-  case .Add:
-    return simple_instruction("OP_ADD", offset)
-  case .Subtract:
-    return simple_instruction("OP_SUBTRACT", offset)
-  case .Multiply:
-    return simple_instruction("OP_MULTIPLY", offset)
-  case .Divide:
-    return simple_instruction("OP_DIVIDE", offset)
-  case .Constant:
-    return constant_instruction("OP_CONSTANT", chunk, offset)
-  case:
-    fmt.printfln("Unknown code %d", instruction)
-    return offset + 1
+  switch Op_Code(instruction) {
+    case .Return: return simple_instruction("OP_RETURN", offset)
+    case .Negate: return simple_instruction("OP_NEGATE", offset)
+    case .Add: return simple_instruction("OP_ADD", offset)
+    case .Subtract: return simple_instruction("OP_SUBTRACT", offset)
+    case .Multiply: return simple_instruction("OP_MULTIPLY", offset)
+    case .Divide: return simple_instruction("OP_DIVIDE", offset)
+    case .Constant: return constant_instruction("OP_CONSTANT", chunk, offset)
+    case:
+      fmt.printfln("Unknown code %d", instruction)
+      return offset + 1
   }
 }
 

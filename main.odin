@@ -41,8 +41,8 @@ run_file :: proc(path: string) {
   source := read_file(path)
   result := interpret(source)
 
-  if result == .Compile_Error {os.exit(65)}
-  if result == .Runtime_Error {os.exit(70)}
+  if result == .Compile_Error { os.exit(65) }
+  if result == .Runtime_Error { os.exit(70) }
 }
 
 read_file :: proc(path: string) -> string {
@@ -56,13 +56,13 @@ read_file :: proc(path: string) -> string {
   bytes, err_read := os.read_entire_file(file, context.allocator)
 
   switch err_read {
-  case .Out_Of_Memory:
-    fmt.eprintfln("Not enough memory to read \"%v\"", path)
-    os.exit(74)
+    case .Out_Of_Memory:
+      fmt.eprintfln("Not enough memory to read \"%v\"", path)
+      os.exit(74)
 
-  case:
-    fmt.eprintfln("Could not read \"%v\"", path)
-    os.exit(74)
+    case:
+      fmt.eprintfln("Could not read \"%v\"", path)
+      os.exit(74)
   }
 
   os.close(file)

@@ -1,74 +1,87 @@
+#+feature dynamic-literals
+
 package lox
 
-import "core:fmt"
-Parser :: struct {
-  previous:   Token,
-  current:    Token,
-  had_error:  bool,
-  panic_mode: bool,
+Parse_Rule :: struct {
+  prefix:     proc(),
+  infix:      proc(),
+  precedence: Precedence,
 }
 
-parser: ^Parser
-
-error_at_current :: proc(message: string) {
-  error_at(parser.current, message)
+rules := map[Token_Type]Parse_Rule {
+  .Left_Paren    = {grouping, nil, .None},
+  .Right_Paren   = {nil, nil, .None},
+  .Left_Brace    = {nil, nil, .None},
+  .Right_Brace   = {nil, nil, .None},
+  .Comma         = {nil, nil, .None},
+  .Dot           = {nil, nil, .None},
+  .Minus         = {unary, binary, .Term},
+  .Plus          = {nil, binary, .Term},
+  .Semicolon     = {nil, nil, .None},
+  .Slash         = {nil, binary, .Factor},
+  .Star          = {nil, binary, .Factor},
+  .Bang          = {nil, nil, .None},
+  .Bang_Equal    = {nil, nil, .None},
+  .Equal         = {nil, nil, .None},
+  .Equal_Equal   = {nil, nil, .None},
+  .Greater       = {nil, nil, .None},
+  .Greater_Equal = {nil, nil, .None},
+  .Less          = {nil, nil, .None},
+  .Less_Equal    = {nil, nil, .None},
+  .Identifier    = {nil, nil, .None},
+  .String        = {nil, nil, .None},
+  .Number        = {number, nil, .None},
+  .And           = {nil, nil, .None},
+  .Class         = {nil, nil, .None},
+  .Else          = {nil, nil, .None},
+  .False         = {nil, nil, .None},
+  .For           = {nil, nil, .None},
+  .Fun           = {nil, nil, .None},
+  .If            = {nil, nil, .None},
+  .Nil           = {nil, nil, .None},
+  .Or            = {nil, nil, .None},
+  .Print         = {nil, nil, .None},
+  .Return        = {nil, nil, .None},
+  .Super         = {nil, nil, .None},
+  .This          = {nil, nil, .None},
+  .True          = {nil, nil, .None},
+  .Var           = {nil, nil, .None},
+  .While         = {nil, nil, .None},
+  .Error         = {nil, nil, .None},
+  .Eof           = {nil, nil, .None},
 }
 
-error :: proc(message: string) {
-  error_at(parser.previous, message)
-}
+end_compiler :: proc() {
+  emit_return()
 
-error_at :: proc(token: Token, message: string) {
-  if parser.panic_mode {return}
-  parser.panic_mode = true
-
-  fmt.eprintf("[line %v] Error", token.line)
-
-  if token.type == .Eof {
-    fmt.eprintf(" at end")
-  } else if token.type == .Error {
-    // great, report an error at an error token
-  } else {
-    fmt.eprintf(" at '%v'", token.lexeme)
+  if !parser.had_error {
+    disassemble_chunk(current_chunk()^, "code")
   }
-
-  fmt.eprintfln(": %v", message)
-
-  parser.had_error = true
 }
 
-compile :: proc(source: string, chunk: ^Chunk) -> bool {
-  init_scanner(source)
-
-  parser.had_error = false
-  parser.panic_mode = false
-
+parse_precedence :: proc(precedence: Precedence) {
   advance()
-  expression()
-  consume(.Eof, "Expected end of expression.")
-  return !parser.had_error
-}
 
-advance :: proc() {
-  parser.previous = parser.current
+  prefix_rule := get_rule(parser.previous.type).prefix
 
-  for {
-    parser.current = scan_token()
-    if (parser.current.type != .Error) {break}
-
-    error_at_current(parser.current.lexeme)
-  }
-}
-
-consume :: proc(expected: Token_Type, message: string) {
-  if parser.current.type == expected {
-    advance()
+  if prefix_rule == nil {
+    error("Expected expression.")
     return
   }
 
-  error_at_current(message)
+  prefix_rule()
+
+  for precedence <= get_rule(parser.previous.type).precedence {
+    advance()
+    infix_rule := get_rule(parser.previous.type).infix
+    infix_rule()
+  }
+}
+
+get_rule :: proc(type: Token_Type) -> Parse_Rule {
+  return rules[type]
 }
 
 expression :: proc() {
-
+  parse_precedence(.Assignment)
 }

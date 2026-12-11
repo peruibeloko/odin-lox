@@ -81,48 +81,32 @@ scan_token :: proc() -> Token {
   skip_whitespace()
   scanner.start = scanner.current
 
-  if is_at_end() {return make_token(.Eof)}
+  if is_at_end() { return make_token(.Eof) }
 
   c := advance()
 
-  if (is_digit(c)) {return make_number()}
-  if (is_alpha(c)) {return make_identifier()}
+  if (is_digit(c)) { return make_number() }
+  if (is_alpha(c)) { return make_identifier() }
 
   switch c {
-  case '(':
-    return make_token(.Left_Paren)
-  case ')':
-    return make_token(.Right_Paren)
-  case '{':
-    return make_token(.Left_Brace)
-  case '}':
-    return make_token(.Right_Brace)
-  case ';':
-    return make_token(.Semicolon)
-  case ',':
-    return make_token(.Comma)
-  case '.':
-    return make_token(.Dot)
-  case '-':
-    return make_token(.Minus)
-  case '+':
-    return make_token(.Plus)
-  case '/':
-    return make_token(.Slash)
-  case '*':
-    return make_token(.Star)
+    case '(': return make_token(.Left_Paren)
+    case ')': return make_token(.Right_Paren)
+    case '{': return make_token(.Left_Brace)
+    case '}': return make_token(.Right_Brace)
+    case ';': return make_token(.Semicolon)
+    case ',': return make_token(.Comma)
+    case '.': return make_token(.Dot)
+    case '-': return make_token(.Minus)
+    case '+': return make_token(.Plus)
+    case '/': return make_token(.Slash)
+    case '*': return make_token(.Star)
 
-  case '!':
-    return make_token(match('=') ? .Bang_Equal : .Bang)
-  case '=':
-    return make_token(match('=') ? .Equal_Equal : .Equal)
-  case '<':
-    return make_token(match('=') ? .Less_Equal : .Less)
-  case '>':
-    return make_token(match('=') ? .Greater_Equal : .Greater)
+    case '!': return make_token(match('=') ? .Bang_Equal : .Bang)
+    case '=': return make_token(match('=') ? .Equal_Equal : .Equal)
+    case '<': return make_token(match('=') ? .Less_Equal : .Less)
+    case '>': return make_token(match('=') ? .Greater_Equal : .Greater)
 
-  case '"':
-    return make_string()
+    case '"': return make_string()
   }
 
   return error_token("Unexpected character.")
@@ -130,11 +114,11 @@ scan_token :: proc() -> Token {
 
 make_string :: proc() -> Token {
   for peek() != '"' && !is_at_end() {
-    if peek() == '\n' {scanner.line += 1}
+    if peek() == '\n' { scanner.line += 1 }
     advance()
   }
 
-  if is_at_end() {return error_token("Unterminated string.")}
+  if is_at_end() { return error_token("Unterminated string.") }
 
   advance()
 
@@ -142,19 +126,19 @@ make_string :: proc() -> Token {
 }
 
 make_number :: proc() -> Token {
-  for is_digit(peek()) {advance()}
+  for is_digit(peek()) { advance() }
 
   if peek() == '.' && is_digit(peek_next()) {
     advance()
 
-    for is_digit(peek()) {advance()}
+    for is_digit(peek()) { advance() }
   }
 
   return make_token(.Number)
 }
 
 make_identifier :: proc() -> Token {
-  for is_alpha(peek()) || is_digit(peek()) {advance()}
+  for is_alpha(peek()) || is_digit(peek()) { advance() }
   return make_token(identifier_type())
 }
 
@@ -165,88 +149,72 @@ identifier_type :: proc() -> Token_Type {
     rest: string,
     type: Token_Type,
   ) -> Token_Type {
-    if scanner.current - scanner.start != start + length {return .Identifier}
+    if scanner.current - scanner.start != start + length { return .Identifier }
 
     subject := scanner.source[scanner.start:start]
-    if strings.compare(subject, rest) == 0 {return type}
+    if strings.compare(subject, rest) == 0 { return type }
 
     return .Identifier
   }
 
   switch scanner.source[scanner.start] {
-  case 'a':
-    return check_keyword(1, 2, "nd", .And)
-  case 'c':
-    return check_keyword(1, 4, "lass", .Class)
-  case 'e':
-    return check_keyword(1, 3, "lse", .Else)
-  case 'i':
-    return check_keyword(1, 1, "f", .If)
-  case 'n':
-    return check_keyword(1, 2, "il", .Nil)
-  case 'o':
-    return check_keyword(1, 1, "r", .Or)
-  case 'p':
-    return check_keyword(1, 4, "rint", .Print)
-  case 'r':
-    return check_keyword(1, 5, "eturn", .Return)
-  case 's':
-    return check_keyword(1, 4, "uper", .Super)
-  case 'v':
-    return check_keyword(1, 2, "ar", .Var)
-  case 'w':
-    return check_keyword(1, 4, "hile", .While)
-  case 'f':
-    if (scanner.current - scanner.start > 1) {
-      switch scanner.source[scanner.start + 1] {
-      case 'a':
-        return check_keyword(2, 3, "lse", .False)
-      case 'o':
-        return check_keyword(2, 1, "r", .For)
-      case 'u':
-        return check_keyword(2, 1, "n", .Fun)
+    case 'a': return check_keyword(1, 2, "nd", .And)
+    case 'c': return check_keyword(1, 4, "lass", .Class)
+    case 'e': return check_keyword(1, 3, "lse", .Else)
+    case 'i': return check_keyword(1, 1, "f", .If)
+    case 'n': return check_keyword(1, 2, "il", .Nil)
+    case 'o': return check_keyword(1, 1, "r", .Or)
+    case 'p': return check_keyword(1, 4, "rint", .Print)
+    case 'r': return check_keyword(1, 5, "eturn", .Return)
+    case 's': return check_keyword(1, 4, "uper", .Super)
+    case 'v': return check_keyword(1, 2, "ar", .Var)
+    case 'w': return check_keyword(1, 4, "hile", .While)
+    case 'f':
+      if (scanner.current - scanner.start > 1) {
+        switch scanner.source[scanner.start + 1] {
+          case 'a': return check_keyword(2, 3, "lse", .False)
+          case 'o': return check_keyword(2, 1, "r", .For)
+          case 'u': return check_keyword(2, 1, "n", .Fun)
+        }
       }
-    }
-    break
-  case 't':
-    if (scanner.current - scanner.start > 1) {
-      switch scanner.source[scanner.start + 1] {
-      case 'h':
-        return check_keyword(2, 2, "is", .This)
-      case 'r':
-        return check_keyword(2, 2, "ue", .True)
+      break
+    case 't':
+      if (scanner.current - scanner.start > 1) {
+        switch scanner.source[scanner.start + 1] {
+          case 'h': return check_keyword(2, 2, "is", .This)
+          case 'r': return check_keyword(2, 2, "ue", .True)
+        }
       }
-    }
-    break
+      break
   }
 
   return .Identifier
 }
 
-@(private="file")
+@(private = "file")
 is_at_end :: proc() -> bool {
   return scanner.current >= len(scanner.source)
 }
 
-@(private="file")
+@(private = "file")
 advance :: proc() -> byte {
   scanner.current += 1
   return scanner.source[scanner.current - 1]
 }
 
-@(private="file")
+@(private = "file")
 peek :: proc() -> byte {
   return scanner.source[scanner.current]
 }
 
 peek_next :: proc() -> byte {
-  if is_at_end() {return 0}
+  if is_at_end() { return 0 }
   return scanner.source[scanner.current + 1]
 }
 
 match :: proc(expected: byte) -> bool {
-  if is_at_end() {return false}
-  if peek() != expected {return false}
+  if is_at_end() { return false }
+  if peek() != expected { return false }
 
   scanner.current += 1
   return true
@@ -263,19 +231,16 @@ is_alpha :: proc(c: byte) -> bool {
 skip_whitespace :: proc() {
   for {
     switch c := peek(); c {
-    case '\n':
-      scanner.line += 1
-      fallthrough
-    case ' ', '\r', '\t':
-      advance()
-    case '/':
-      if peek_next() == '/' {
-        for peek() != '\n' && !is_at_end() {advance()}
-      } else {
-        return
-      }
-    case:
-      return
+      case '\n':
+        scanner.line += 1
+        fallthrough
+      case ' ', '\r', '\t': advance()
+      case '/': if peek_next() == '/' {
+            for peek() != '\n' && !is_at_end() { advance() }
+          } else {
+            return
+          }
+      case: return
     }
   }
 }

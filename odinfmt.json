@@ -3,5 +3,9 @@
 	"character_width": 80,
 	"tabs": false,
 	"tabs_width": 2,
-  "spaces": 2
+  "spaces": 2,
+  "inline_single_stmt_case": true,
+  "indent_cases": true,
+  "space_single_line_blocks": true,
+  "align_constant_definitions": true
 }
