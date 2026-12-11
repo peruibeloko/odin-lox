@@ -4,18 +4,18 @@ import "core:fmt"
 import "core:os"
 
 main :: proc() {
-  initVM()
+  init_vm()
 
   if len(os.args) == 1 {
     repl()
   } else if len(os.args) == 2 {
-    runFile(os.args[1])
+    run_file(os.args[1])
   } else {
     fmt.eprintln("Usage: odin-lox [path]")
     os.exit(64)
   }
 
-  freeVM()
+  free_vm()
 }
 
 repl :: proc() {
@@ -37,25 +37,25 @@ repl :: proc() {
   delete(line)
 }
 
-runFile :: proc(path: string) {
-  source := readFile(path)
+run_file :: proc(path: string) {
+  source := read_file(path)
   result := interpret(source)
 
-  if result == .CompileError {os.exit(65)}
-  if result == .RuntimeError {os.exit(70)}
+  if result == .Compile_Error {os.exit(65)}
+  if result == .Runtime_Error {os.exit(70)}
 }
 
-readFile :: proc(path: string) -> string {
-  file, openErr := os.open(path)
+read_file :: proc(path: string) -> string {
+  file, err_open := os.open(path)
 
-  if openErr != nil {
+  if err_open != nil {
     fmt.eprintfln("Could not open file \"%v\"", path)
     os.exit(74)
   }
 
-  bytes, readErr := os.read_entire_file(file, context.allocator)
+  bytes, err_read := os.read_entire_file(file, context.allocator)
 
-  switch readErr {
+  switch err_read {
   case .Out_Of_Memory:
     fmt.eprintfln("Not enough memory to read \"%v\"", path)
     os.exit(74)

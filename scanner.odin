@@ -1,12 +1,13 @@
 package lox
 
 import "core:strings"
-TokenType :: enum {
+
+Token_Type :: enum {
   // Single-character tokens.
-  LeftParen,
-  RightParen,
-  LeftBrace,
-  RightBrace,
+  Left_Paren,
+  Right_Paren,
+  Left_Brace,
+  Right_Brace,
   Comma,
   Dot,
   Minus,
@@ -17,13 +18,13 @@ TokenType :: enum {
 
   // One or two character tokens.
   Bang,
-  BangEqual,
+  Bang_Equal,
   Equal,
-  EqualEqual,
+  Equal_Equal,
   Greater,
-  GreaterEqual,
+  Greater_Equal,
   Less,
-  LessEqual,
+  Less_Equal,
 
   // Literals.
   Identifier,
@@ -52,7 +53,7 @@ TokenType :: enum {
 }
 
 Token :: struct {
-  type:   TokenType,
+  type:   Token_Type,
   lexeme: string,
   line:   int,
 }
@@ -66,104 +67,104 @@ Scanner :: struct {
 
 scanner: ^Scanner
 
-initScanner :: proc(source: string) {
+init_scanner :: proc(source: string) {
   scanner = new(Scanner)
   scanner.source = source
   scanner.line = 1
 }
 
-freeScanner :: proc() {
+free_scanner :: proc() {
   free(scanner)
 }
 
-scanToken :: proc() -> Token {
-  skipWhitespace()
+scan_token :: proc() -> Token {
+  skip_whitespace()
   scanner.start = scanner.current
 
-  if isAtEnd() {return makeToken(.Eof)}
+  if is_at_end() {return make_token(.Eof)}
 
   c := advance()
 
-  if (isDigit(c)) {return makeNumber()}
-  if (isAlpha(c)) {return makeIdentifier()}
+  if (is_digit(c)) {return make_number()}
+  if (is_alpha(c)) {return make_identifier()}
 
   switch c {
   case '(':
-    return makeToken(.LeftParen)
+    return make_token(.Left_Paren)
   case ')':
-    return makeToken(.RightParen)
+    return make_token(.Right_Paren)
   case '{':
-    return makeToken(.LeftBrace)
+    return make_token(.Left_Brace)
   case '}':
-    return makeToken(.RightBrace)
+    return make_token(.Right_Brace)
   case ';':
-    return makeToken(.Semicolon)
+    return make_token(.Semicolon)
   case ',':
-    return makeToken(.Comma)
+    return make_token(.Comma)
   case '.':
-    return makeToken(.Dot)
+    return make_token(.Dot)
   case '-':
-    return makeToken(.Minus)
+    return make_token(.Minus)
   case '+':
-    return makeToken(.Plus)
+    return make_token(.Plus)
   case '/':
-    return makeToken(.Slash)
+    return make_token(.Slash)
   case '*':
-    return makeToken(.Star)
+    return make_token(.Star)
 
   case '!':
-    return makeToken(match('=') ? .BangEqual : .Bang)
+    return make_token(match('=') ? .Bang_Equal : .Bang)
   case '=':
-    return makeToken(match('=') ? .EqualEqual : .Equal)
+    return make_token(match('=') ? .Equal_Equal : .Equal)
   case '<':
-    return makeToken(match('=') ? .LessEqual : .Less)
+    return make_token(match('=') ? .Less_Equal : .Less)
   case '>':
-    return makeToken(match('=') ? .GreaterEqual : .Greater)
+    return make_token(match('=') ? .Greater_Equal : .Greater)
 
   case '"':
-    return makeString()
+    return make_string()
   }
 
-  return errorToken("Unexpected character.")
+  return error_token("Unexpected character.")
 }
 
-makeString :: proc() -> Token {
-  for peek() != '"' && !isAtEnd() {
+make_string :: proc() -> Token {
+  for peek() != '"' && !is_at_end() {
     if peek() == '\n' {scanner.line += 1}
     advance()
   }
 
-  if isAtEnd() {return errorToken("Unterminated string.")}
+  if is_at_end() {return error_token("Unterminated string.")}
 
   advance()
 
-  return makeToken(.String)
+  return make_token(.String)
 }
 
-makeNumber :: proc() -> Token {
-  for isDigit(peek()) {advance()}
+make_number :: proc() -> Token {
+  for is_digit(peek()) {advance()}
 
-  if peek() == '.' && isDigit(peekNext()) {
+  if peek() == '.' && is_digit(peek_next()) {
     advance()
 
-    for isDigit(peek()) {advance()}
+    for is_digit(peek()) {advance()}
   }
 
-  return makeToken(.Number)
+  return make_token(.Number)
 }
 
-makeIdentifier :: proc() -> Token {
-  for isAlpha(peek()) || isDigit(peek()) {advance()}
-  return makeToken(identifierType())
+make_identifier :: proc() -> Token {
+  for is_alpha(peek()) || is_digit(peek()) {advance()}
+  return make_token(identifier_type())
 }
 
-identifierType :: proc() -> TokenType {
+identifier_type :: proc() -> Token_Type {
 
-  checkKeyword :: proc(
+  check_keyword :: proc(
     start, length: int,
     rest: string,
-    type: TokenType,
-  ) -> TokenType {
+    type: Token_Type,
+  ) -> Token_Type {
     if scanner.current - scanner.start != start + length {return .Identifier}
 
     subject := scanner.source[scanner.start:start]
@@ -174,36 +175,36 @@ identifierType :: proc() -> TokenType {
 
   switch scanner.source[scanner.start] {
   case 'a':
-    return checkKeyword(1, 2, "nd", .And)
+    return check_keyword(1, 2, "nd", .And)
   case 'c':
-    return checkKeyword(1, 4, "lass", .Class)
+    return check_keyword(1, 4, "lass", .Class)
   case 'e':
-    return checkKeyword(1, 3, "lse", .Else)
+    return check_keyword(1, 3, "lse", .Else)
   case 'i':
-    return checkKeyword(1, 1, "f", .If)
+    return check_keyword(1, 1, "f", .If)
   case 'n':
-    return checkKeyword(1, 2, "il", .Nil)
+    return check_keyword(1, 2, "il", .Nil)
   case 'o':
-    return checkKeyword(1, 1, "r", .Or)
+    return check_keyword(1, 1, "r", .Or)
   case 'p':
-    return checkKeyword(1, 4, "rint", .Print)
+    return check_keyword(1, 4, "rint", .Print)
   case 'r':
-    return checkKeyword(1, 5, "eturn", .Return)
+    return check_keyword(1, 5, "eturn", .Return)
   case 's':
-    return checkKeyword(1, 4, "uper", .Super)
+    return check_keyword(1, 4, "uper", .Super)
   case 'v':
-    return checkKeyword(1, 2, "ar", .Var)
+    return check_keyword(1, 2, "ar", .Var)
   case 'w':
-    return checkKeyword(1, 4, "hile", .While)
+    return check_keyword(1, 4, "hile", .While)
   case 'f':
     if (scanner.current - scanner.start > 1) {
       switch scanner.source[scanner.start + 1] {
       case 'a':
-        return checkKeyword(2, 3, "lse", .False)
+        return check_keyword(2, 3, "lse", .False)
       case 'o':
-        return checkKeyword(2, 1, "r", .For)
+        return check_keyword(2, 1, "r", .For)
       case 'u':
-        return checkKeyword(2, 1, "n", .Fun)
+        return check_keyword(2, 1, "n", .Fun)
       }
     }
     break
@@ -211,9 +212,9 @@ identifierType :: proc() -> TokenType {
     if (scanner.current - scanner.start > 1) {
       switch scanner.source[scanner.start + 1] {
       case 'h':
-        return checkKeyword(2, 2, "is", .This)
+        return check_keyword(2, 2, "is", .This)
       case 'r':
-        return checkKeyword(2, 2, "ue", .True)
+        return check_keyword(2, 2, "ue", .True)
       }
     }
     break
@@ -222,41 +223,44 @@ identifierType :: proc() -> TokenType {
   return .Identifier
 }
 
-isAtEnd :: proc() -> bool {
+@(private="file")
+is_at_end :: proc() -> bool {
   return scanner.current >= len(scanner.source)
 }
 
+@(private="file")
 advance :: proc() -> byte {
   scanner.current += 1
   return scanner.source[scanner.current - 1]
 }
 
+@(private="file")
 peek :: proc() -> byte {
   return scanner.source[scanner.current]
 }
 
-peekNext :: proc() -> byte {
-  if isAtEnd() {return 0}
+peek_next :: proc() -> byte {
+  if is_at_end() {return 0}
   return scanner.source[scanner.current + 1]
 }
 
 match :: proc(expected: byte) -> bool {
-  if isAtEnd() {return false}
+  if is_at_end() {return false}
   if peek() != expected {return false}
 
   scanner.current += 1
   return true
 }
 
-isDigit :: proc(c: byte) -> bool {
+is_digit :: proc(c: byte) -> bool {
   return c >= '0' && c <= '9'
 }
 
-isAlpha :: proc(c: byte) -> bool {
+is_alpha :: proc(c: byte) -> bool {
   return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_'
 }
 
-skipWhitespace :: proc() {
+skip_whitespace :: proc() {
   for {
     switch c := peek(); c {
     case '\n':
@@ -265,8 +269,8 @@ skipWhitespace :: proc() {
     case ' ', '\r', '\t':
       advance()
     case '/':
-      if peekNext() == '/' {
-        for peek() != '\n' && !isAtEnd() {advance()}
+      if peek_next() == '/' {
+        for peek() != '\n' && !is_at_end() {advance()}
       } else {
         return
       }
@@ -280,10 +284,10 @@ lexeme :: proc() -> string {
   return scanner.source[scanner.start:scanner.current]
 }
 
-makeToken :: proc(type: TokenType) -> Token {
+make_token :: proc(type: Token_Type) -> Token {
   return {type, lexeme(), scanner.line}
 }
 
-errorToken :: proc(message: string) -> Token {
+error_token :: proc(message: string) -> Token {
   return {.Error, message, scanner.line}
 }

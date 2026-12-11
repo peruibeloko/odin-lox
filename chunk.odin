@@ -1,6 +1,6 @@
 package lox
 
-OpCode :: enum u8 {
+Op_Code :: enum u8 {
   Return,
   Negate,
   Add,
@@ -16,27 +16,27 @@ Chunk :: struct {
   constants: [dynamic]Value,
 }
 
-addConstant :: proc(chunk: ^Chunk, value: Value) -> u8 {
+add_constant :: proc(chunk: ^Chunk, value: Value) -> u8 {
   append(&chunk.constants, value)
   return cast(u8)len(&chunk.constants) - 1
 }
 
-writeOp :: proc(chunk: ^Chunk, op: OpCode, line: int) {
+write_op :: proc(chunk: ^Chunk, op: Op_Code, line: int) {
   append(&chunk.code, u8(op))
   append(&chunk.lines, line)
 }
 
-writeByte :: proc(chunk: ^Chunk, byte: u8, line: int) {
+write_byte :: proc(chunk: ^Chunk, byte: u8, line: int) {
   append(&chunk.code, byte)
   append(&chunk.lines, line)
 }
 
-writeChunk :: proc {
-  writeOp,
-  writeByte,
+write_chunk :: proc {
+  write_op,
+  write_byte,
 }
 
-freeChunk :: proc(chunk: ^Chunk) {
+free_chunk :: proc(chunk: ^Chunk) {
   delete(chunk.code)
   delete(chunk.lines)
   delete(chunk.constants)

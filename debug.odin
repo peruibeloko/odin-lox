@@ -2,15 +2,15 @@ package lox
 
 import "core:fmt"
 
-disassembleChunk :: proc(chunk: Chunk, name: string) {
+disassemble_chunk :: proc(chunk: Chunk, name: string) {
   fmt.printfln("== %v ==", name)
 
   for offset := 0; offset < len(chunk.code); {
-    offset = disassembleInstruction(chunk, offset)
+    offset = disassemble_instruction(chunk, offset)
   }
 }
 
-disassembleInstruction :: proc(chunk: Chunk, offset: int) -> int {
+disassemble_instruction :: proc(chunk: Chunk, offset: int) -> int {
   fmt.printf("%04d ", offset)
 
   if offset > 0 && chunk.lines[offset] == chunk.lines[offset - 1] {
@@ -21,36 +21,36 @@ disassembleInstruction :: proc(chunk: Chunk, offset: int) -> int {
 
   instruction := chunk.code[offset]
 
-  switch cast(OpCode)instruction {
+  switch cast(Op_Code)instruction {
   case .Return:
-    return simpleInstruction("OP_RETURN", offset)
+    return simple_instruction("OP_RETURN", offset)
   case .Negate:
-    return simpleInstruction("OP_NEGATE", offset)
+    return simple_instruction("OP_NEGATE", offset)
   case .Add:
-    return simpleInstruction("OP_ADD", offset)
+    return simple_instruction("OP_ADD", offset)
   case .Subtract:
-    return simpleInstruction("OP_SUBTRACT", offset)
+    return simple_instruction("OP_SUBTRACT", offset)
   case .Multiply:
-    return simpleInstruction("OP_MULTIPLY", offset)
+    return simple_instruction("OP_MULTIPLY", offset)
   case .Divide:
-    return simpleInstruction("OP_DIVIDE", offset)
+    return simple_instruction("OP_DIVIDE", offset)
   case .Constant:
-    return constantInstruction("OP_CONSTANT", chunk, offset)
+    return constant_instruction("OP_CONSTANT", chunk, offset)
   case:
     fmt.printfln("Unknown code %d", instruction)
     return offset + 1
   }
 }
 
-constantInstruction :: proc(name: string, chunk: Chunk, offset: int) -> int {
-  constIndex := chunk.code[offset + 1]
-  fmt.printf("%-16s %4d '", name, constIndex)
-  printValue(chunk.constants[constIndex])
+constant_instruction :: proc(name: string, chunk: Chunk, offset: int) -> int {
+  const_index := chunk.code[offset + 1]
+  fmt.printf("%-16s %4d '", name, const_index)
+  print_value(chunk.constants[const_index])
   fmt.println("'")
   return offset + 2
 }
 
-simpleInstruction :: proc(name: string, offset: int) -> int {
+simple_instruction :: proc(name: string, offset: int) -> int {
   fmt.println(name)
   return offset + 1
 }

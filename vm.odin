@@ -2,10 +2,10 @@ package lox
 
 import "core:fmt"
 
-InterpretResult :: enum {
+Interpret_Result :: enum {
   Ok,
-  CompileError,
-  RuntimeError,
+  Compile_Error,
+  Runtime_Error,
 }
 
 VM :: struct {
@@ -16,17 +16,24 @@ VM :: struct {
 
 vm: ^VM
 
-initVM :: proc() {
+init_vm :: proc() {
   vm = new(VM)
 }
 
-freeVM :: proc() {
+free_vm :: proc() {
   free(vm)
 }
 
-interpret :: proc(source: string) -> InterpretResult {
-  compile(source)
-  return .Ok
+interpret :: proc(source: string) -> Interpret_Result {
+  chunk := new(Chunk)
+  defer free_chunk(chunk)
+
+  if !compile(source, chunk) {return .Compile_Error}
+
+  vm.chunk = chunk^
+  vm.ip = 1
+
+  return run()
 }
 
 push :: proc(value: Value) {
@@ -38,26 +45,26 @@ pop :: proc() -> Value {
   return result
 }
 
-readOp :: proc() -> OpCode {
-  return cast(OpCode)readByte()
+read_op :: proc() -> Op_Code {
+  return cast(Op_Code)read_byte()
 }
 
-readByte :: proc() -> u8 {
+read_byte :: proc() -> u8 {
   inst := vm.chunk.code[vm.ip]
   vm.ip += 1
   return inst
 }
 
-readConst :: proc() -> Value {
-  return vm.chunk.constants[readByte()]
+read_const :: proc() -> Value {
+  return vm.chunk.constants[read_byte()]
 }
 
-run :: proc() -> InterpretResult {
+run :: proc() -> Interpret_Result {
   for {
     trace()
-    switch instruction := readOp(); instruction {
+    switch instruction := read_op(); instruction {
     case .Return:
-      printValue(pop())
+      print_value(pop())
       fmt.println()
       return .Ok
     case .Negate:
@@ -79,7 +86,7 @@ run :: proc() -> InterpretResult {
       a := pop()
       push(a / b)
     case .Constant:
-      push(readConst())
+      push(read_const())
     }
   }
   return .Ok
@@ -89,9 +96,9 @@ trace :: proc() {
   fmt.printf("STACK          ")
   for i := 0; i < len(vm.stack); i += 1 {
     fmt.printf("[ ")
-    printValue(vm.stack[i])
+    print_value(vm.stack[i])
     fmt.printf(" ]")
   }
   fmt.println("\n")
-  disassembleInstruction(vm.chunk, vm.ip)
+  disassemble_instruction(vm.chunk, vm.ip)
 }
