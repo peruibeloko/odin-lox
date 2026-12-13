@@ -2,6 +2,7 @@
 
 package lox
 
+import "core:log"
 Parse_Rule :: struct {
   prefix:     proc(),
   infix:      proc(),
@@ -71,7 +72,7 @@ parse_precedence :: proc(precedence: Precedence) {
 
   prefix_rule()
 
-  for precedence <= get_rule(parser.previous.type).precedence {
+  for precedence <= get_rule(parser.current.type).precedence {
     advance()
     infix_rule := get_rule(parser.previous.type).infix
     infix_rule()
