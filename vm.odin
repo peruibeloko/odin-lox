@@ -37,6 +37,11 @@ interpret :: proc(source: string) -> Interpret_Result {
   return run()
 }
 
+runtimeError :: proc(format: string, args: ..any) {
+  fmt.eprintfln(format, args)
+  fmt.eprintfln("[line %v] in script", vm.chunk.lines[vm.ip])
+}
+
 push :: proc(value: Value) {
   append(&vm.stack, value)
 }
@@ -44,6 +49,10 @@ push :: proc(value: Value) {
 pop :: proc() -> Value {
   result, ok := pop_safe(&vm.stack)
   return result
+}
+
+peek :: proc(distance: int) -> Value {
+  return vm.stack[len(vm.stack) - 1 - distance]
 }
 
 read_op :: proc() -> Op_Code {
@@ -60,6 +69,24 @@ read_const :: proc() -> Value {
   return vm.chunk.constants[read_byte()]
 }
 
+add :: proc(a: f64, b: f64) -> f64 { return a + b }
+sub :: proc(a: f64, b: f64) -> f64 { return a - b }
+mul :: proc(a: f64, b: f64) -> f64 { return a * b }
+div :: proc(a: f64, b: f64) -> f64 { return a / b }
+
+binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> Interpret_Result {
+  b_f64, b_ok := pop().(f64)
+  a_f64, a_ok := pop().(f64)
+
+  if !a_ok || !b_ok {
+    runtimeError("Operands must be numbers.")
+    return .Runtime_Error
+  }
+
+  push(op(a_f64, b_f64))
+  return .Ok
+}
+
 run :: proc() -> Interpret_Result {
   for {
     switch instruction := read_op(); instruction {
@@ -67,25 +94,21 @@ run :: proc() -> Interpret_Result {
         print_value(pop())
         fmt.println()
         return .Ok
-      case .Negate: push(-pop())
-      case .Add:
-        b := pop()
-        a := pop()
-        push(a + b)
-      case .Subtract:
-        b := pop()
-        a := pop()
-        push(a - b)
-      case .Multiply:
-        b := pop()
-        a := pop()
-        push(a * b)
-      case .Divide:
-        b := pop()
-        a := pop()
-        push(a / b)
-      case .Constant:
-        push(read_const())
+
+      case .Negate:
+        value, ok := pop().(f64)
+        if !ok {
+          runtimeError("Operand must be a number.")
+          return .Runtime_Error
+        }
+        push(-value)
+
+      case .Add: return binary_op(add)
+      case .Subtract: return binary_op(sub)
+      case .Multiply: return binary_op(mul)
+      case .Divide: return binary_op(div)
+
+      case .Constant: push(read_const())
       case: log.debugf("unknown opcode: %v", instruction)
 
     }

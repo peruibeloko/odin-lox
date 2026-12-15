@@ -2,7 +2,6 @@
 
 package lox
 
-import "core:log"
 Parse_Rule :: struct {
   prefix:     proc(),
   infix:      proc(),

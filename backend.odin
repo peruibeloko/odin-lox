@@ -40,7 +40,7 @@ emit_bytes :: proc(op: Op_Code, operand: byte) {
   write_chunk(current_chunk(), operand, parser.previous.line)
 }
 
-make_constant :: proc(value: f64) -> byte {
+make_constant :: proc(value: Value) -> byte {
   index := add_constant(current_chunk(), value)
 
   if index > max(byte) {
@@ -51,7 +51,7 @@ make_constant :: proc(value: f64) -> byte {
   return index
 }
 
-emit_constant :: proc(value: f64) {
+emit_constant :: proc(value: Value) {
   emit_bytes(.Constant, make_constant(value))
 }
 
