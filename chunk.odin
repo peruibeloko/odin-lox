@@ -1,15 +1,5 @@
 package lox
 
-Op_Code :: enum byte {
-  Return,
-  Negate,
-  Add,
-  Subtract,
-  Multiply,
-  Divide,
-  Constant,
-}
-
 Chunk :: struct {
   code:      [dynamic]byte,
   lines:     [dynamic]int,

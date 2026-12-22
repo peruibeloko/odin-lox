@@ -1,7 +1,6 @@
 package lox
 
 import "core:fmt"
-import "core:log"
 
 Interpret_Result :: enum {
   Ok,
@@ -64,7 +63,7 @@ div :: proc(a: f64, b: f64) -> f64 { return a / b }
 
 binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> bool {
   b_f64, b_ok := pop().(f64)
-  a_f64, a_ok := pop().(f64)
+  a_f64, a_ok := pop().(f64) 
 
   if !a_ok || !b_ok {
     runtimeError("Operands must be numbers.")
