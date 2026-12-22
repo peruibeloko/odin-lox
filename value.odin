@@ -14,5 +14,5 @@ Value :: union {
 }
 
 print_value :: proc(value: Value) {
-  fmt.printf("%v", value.(f64))
+  fmt.printf("%v", value)
 }

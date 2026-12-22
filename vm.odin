@@ -25,18 +25,6 @@ free_vm :: proc() {
   free(vm)
 }
 
-interpret :: proc(source: string) -> Interpret_Result {
-  chunk := new(Chunk)
-  defer free_chunk(chunk)
-
-  if !compile(source, chunk) { return .Compile_Error }
-
-  vm.chunk = chunk^
-  vm.ip = 0
-
-  return run()
-}
-
 runtimeError :: proc(format: string, args: ..any) {
   fmt.eprintfln(format, args)
   fmt.eprintfln("[line %v] in script", vm.chunk.lines[vm.ip])
@@ -74,17 +62,29 @@ sub :: proc(a: f64, b: f64) -> f64 { return a - b }
 mul :: proc(a: f64, b: f64) -> f64 { return a * b }
 div :: proc(a: f64, b: f64) -> f64 { return a / b }
 
-binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> Interpret_Result {
+binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> bool {
   b_f64, b_ok := pop().(f64)
   a_f64, a_ok := pop().(f64)
 
   if !a_ok || !b_ok {
     runtimeError("Operands must be numbers.")
-    return .Runtime_Error
+    return false
   }
 
   push(op(a_f64, b_f64))
-  return .Ok
+  return true
+}
+
+interpret :: proc(source: string) -> Interpret_Result {
+  chunk := new(Chunk)
+  defer free_chunk(chunk)
+
+  if !compile(source, chunk) { return .Compile_Error }
+
+  vm.chunk = chunk^
+  vm.ip = 0
+
+  return run()
 }
 
 run :: proc() -> Interpret_Result {
@@ -103,13 +103,13 @@ run :: proc() -> Interpret_Result {
         }
         push(-value)
 
-      case .Add: return binary_op(add)
-      case .Subtract: return binary_op(sub)
-      case .Multiply: return binary_op(mul)
-      case .Divide: return binary_op(div)
+      case .Add: if !binary_op(add) { return .Runtime_Error }
+      case .Subtract: if !binary_op(sub) { return .Runtime_Error }
+      case .Multiply: if !binary_op(mul) { return .Runtime_Error }
+      case .Divide: if !binary_op(div) { return .Runtime_Error }
 
       case .Constant: push(read_const())
-      case: log.debugf("unknown opcode: %v", instruction)
+      case: fmt.eprintfln("unknown opcode: %v", instruction)
 
     }
   }
