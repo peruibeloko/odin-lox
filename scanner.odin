@@ -114,7 +114,10 @@ identifier_type :: proc() -> Token_Type {
   ) -> Token_Type {
     if scanner.current - scanner.start != start + length { return .Identifier }
 
-    subject := scanner.source[start:start + length]
+    slice_start := scanner.start + start
+    slice_end := slice_start + length
+    subject := scanner.source[slice_start:slice_end]
+
     if strings.compare(subject, rest) == 0 { return type }
 
     return .Identifier
