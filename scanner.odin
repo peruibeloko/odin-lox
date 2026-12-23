@@ -1,5 +1,6 @@
 package lox
 
+import "core:fmt"
 import "core:strings"
 
 Token :: struct {
@@ -113,7 +114,7 @@ identifier_type :: proc() -> Token_Type {
   ) -> Token_Type {
     if scanner.current - scanner.start != start + length { return .Identifier }
 
-    subject := scanner.source[scanner.start:start]
+    subject := scanner.source[start:start + length]
     if strings.compare(subject, rest) == 0 { return type }
 
     return .Identifier
