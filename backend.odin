@@ -94,7 +94,7 @@ binary :: proc() {
     case .Minus: emit_byte(.Subtract)
     case .Star: emit_byte(.Multiply)
     case .Slash: emit_byte(.Divide)
-    case: return
+    case: unreachable()
   }
 }
 
@@ -103,6 +103,6 @@ literal :: proc() {
     case .Nil: emit_byte(.Nil)
     case .True: emit_byte(.True)
     case .False: emit_byte(.False)
-    case: return
+    case: unreachable()
   }
 }
