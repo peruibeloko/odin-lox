@@ -35,9 +35,19 @@ emit_op :: proc(op: Op_Code) {
   write_chunk(current_chunk(), u8(op), parser.previous.line)
 }
 
-emit_bytes :: proc(op: Op_Code, operand: byte) {
+emit_op_val :: proc(op: Op_Code, operand: byte) {
   write_chunk(current_chunk(), u8(op), parser.previous.line)
   write_chunk(current_chunk(), operand, parser.previous.line)
+}
+
+emit_op_op :: proc(op_a: Op_Code, op_b: Op_Code) {
+  write_chunk(current_chunk(), u8(op_a), parser.previous.line)
+  write_chunk(current_chunk(), u8(op_b), parser.previous.line)
+}
+
+emit_bytes :: proc {
+  emit_op_op,
+  emit_op_val,
 }
 
 make_constant :: proc(value: Value) -> byte {
@@ -75,6 +85,7 @@ unary :: proc() {
 
   #partial switch op_type {
     case .Minus: emit_byte(.Negate)
+    case .Bang: emit_byte(.Not)
     case: unreachable()
   }
 }
@@ -94,6 +105,14 @@ binary :: proc() {
     case .Minus: emit_byte(.Subtract)
     case .Star: emit_byte(.Multiply)
     case .Slash: emit_byte(.Divide)
+
+    case .Bang_Equal: emit_bytes(.Equal, .Not)
+    case .Equal_Equal: emit_byte(.Equal)
+    case .Greater: emit_byte(.Greater)
+    case .Greater_Equal: emit_bytes(.Less, .Not)
+    case .Less: emit_byte(.Less)
+    case .Less_Equal: emit_bytes(.Greater, .Not)
+
     case: unreachable()
   }
 }

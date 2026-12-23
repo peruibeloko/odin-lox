@@ -25,7 +25,11 @@ free_vm :: proc() {
 }
 
 runtimeError :: proc(format: string, args: ..any) {
-  fmt.eprintfln(format, args)
+  if len(args) == 0 {
+    fmt.eprintfln(format)
+  } else {
+    fmt.eprintfln(format, args)
+  }
   fmt.eprintfln("[line %v] in script", vm.chunk.lines[vm.ip])
 }
 
@@ -56,12 +60,18 @@ read_const :: proc() -> Value {
   return vm.chunk.constants[read_byte()]
 }
 
-add :: proc(a: f64, b: f64) -> f64 { return a + b }
-sub :: proc(a: f64, b: f64) -> f64 { return a - b }
-mul :: proc(a: f64, b: f64) -> f64 { return a * b }
-div :: proc(a: f64, b: f64) -> f64 { return a / b }
+add :: proc(a: f64, b: f64) -> ValueData { return a + b }
+sub :: proc(a: f64, b: f64) -> ValueData { return a - b }
+mul :: proc(a: f64, b: f64) -> ValueData { return a * b }
+div :: proc(a: f64, b: f64) -> ValueData { return a / b }
 
-binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> bool {
+gt :: proc(a: f64, b: f64) -> ValueData { return a > b }
+lt :: proc(a: f64, b: f64) -> ValueData { return a < b }
+
+binary_op :: proc(
+  out_type: ValueType,
+  op: proc(_: f64, _: f64) -> ValueData,
+) -> bool {
   b_f64, b_ok := pop().as.(f64)
   a_f64, a_ok := pop().as.(f64)
 
@@ -70,9 +80,40 @@ binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> bool {
     return false
   }
 
-  push({type = .Number, as = op(a_f64, b_f64)})
+  push({type = out_type, as = op(a_f64, b_f64)})
   return true
 }
+
+negate :: proc() -> bool {
+  value, ok := pop().as.(f64)
+  if !ok {
+    runtimeError("Operand must be a number.")
+    return false
+  }
+  push({type = .Number, as = -value})
+  return true
+}
+
+is_falsey :: proc(value: Value) -> bool {
+  return value.type == .Nil || value.type == .Bool && !value.as.(bool)
+}
+
+not :: proc() {
+  push({type = .Bool, as = is_falsey(pop())})
+}
+
+equal :: proc() {
+  a := pop()
+  b := pop()
+  push({type = .Bool, as = values_equal(a, b)})
+}
+
+dispatch_return :: proc() {
+  print_value(pop())
+  fmt.println()
+}
+
+// ? Dispatching
 
 interpret :: proc(source: string) -> Interpret_Result {
   chunk := new(Chunk)
@@ -88,24 +129,22 @@ interpret :: proc(source: string) -> Interpret_Result {
 
 run :: proc() -> Interpret_Result {
   for {
+    ok := true
+
     switch instruction := read_op(); instruction {
-      case .Return:
-        print_value(pop())
-        fmt.println()
-        return .Ok
+      case .Return: { dispatch_return(); return .Ok }
 
-      case .Negate:
-        value, ok := pop().as.(f64)
-        if !ok {
-          runtimeError("Operand must be a number.")
-          return .Runtime_Error
-        }
-        push({type = .Number, as = -value})
+      case .Negate: ok = negate()
+      case .Not: not()
 
-      case .Add: if !binary_op(add) { return .Runtime_Error }
-      case .Subtract: if !binary_op(sub) { return .Runtime_Error }
-      case .Multiply: if !binary_op(mul) { return .Runtime_Error }
-      case .Divide: if !binary_op(div) { return .Runtime_Error }
+      case .Add: ok = binary_op(.Number, add)
+      case .Subtract: ok = binary_op(.Number, sub)
+      case .Multiply: ok = binary_op(.Number, mul)
+      case .Divide: ok = binary_op(.Number, div)
+
+      case .Equal: equal()
+      case .Greater: ok = binary_op(.Bool, gt)
+      case .Less: ok = binary_op(.Bool, lt)
 
       case .Constant: push(read_const())
       case .Nil: push({type = .Nil, as = 0})
@@ -114,6 +153,8 @@ run :: proc() -> Interpret_Result {
 
       case: fmt.eprintfln("unknown opcode: %v", instruction)
     }
+
+    if !ok { return .Runtime_Error }
   }
   return .Ok
 }

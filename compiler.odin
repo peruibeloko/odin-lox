@@ -2,6 +2,7 @@
 
 package lox
 
+import "core:fmt"
 Parse_Rule :: struct {
   prefix:     proc(),
   infix:      proc(),
@@ -20,14 +21,14 @@ rules := map[Token_Type]Parse_Rule {
   .Semicolon     = {nil, nil, .None},
   .Slash         = {nil, binary, .Factor},
   .Star          = {nil, binary, .Factor},
-  .Bang          = {nil, nil, .None},
-  .Bang_Equal    = {nil, nil, .None},
+  .Bang          = {unary, nil, .None},
+  .Bang_Equal    = {nil, binary, .Equality},
   .Equal         = {nil, nil, .None},
-  .Equal_Equal   = {nil, nil, .None},
-  .Greater       = {nil, nil, .None},
-  .Greater_Equal = {nil, nil, .None},
-  .Less          = {nil, nil, .None},
-  .Less_Equal    = {nil, nil, .None},
+  .Equal_Equal   = {nil, binary, .Equality},
+  .Greater       = {nil, binary, .Comparison},
+  .Greater_Equal = {nil, binary, .Comparison},
+  .Less          = {nil, binary, .Comparison},
+  .Less_Equal    = {nil, binary, .Comparison},
   .Identifier    = {nil, nil, .None},
   .String        = {nil, nil, .None},
   .Number        = {number, nil, .None},
@@ -65,6 +66,7 @@ parse_precedence :: proc(precedence: Precedence) {
   prefix_rule := get_rule(parser.previous.type).prefix
 
   if prefix_rule == nil {
+    fmt.eprintfln("parser state %v", parser)
     error("Expected expression.")
     return
   }
