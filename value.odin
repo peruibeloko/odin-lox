@@ -8,11 +8,17 @@ ValueType :: enum {
   Number,
 }
 
-Value :: union {
-  bool,
-  f64,
+Value :: struct {
+  type: ValueType,
+  as:   union {
+    bool,
+    f64,
+  },
 }
 
 print_value :: proc(value: Value) {
-  fmt.printf("%v", value)
+  switch value.type {
+    case .Bool, .Number: fmt.printf("%v", value.as)
+    case .Nil: fmt.print("nil")
+  }
 }

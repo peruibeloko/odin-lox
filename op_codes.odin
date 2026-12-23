@@ -8,4 +8,7 @@ Op_Code :: enum byte {
   Multiply,
   Divide,
   Constant,
+  Nil,
+  True,
+  False,
 }

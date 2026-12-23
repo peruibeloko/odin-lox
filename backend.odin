@@ -65,7 +65,7 @@ emit_return :: proc() {
 
 number :: proc() {
   value, ok := strconv.parse_f64(parser.previous.lexeme)
-  emit_constant(value)
+  emit_constant({type = .Number, as = value})
 }
 
 unary :: proc() {
@@ -94,6 +94,15 @@ binary :: proc() {
     case .Minus: emit_byte(.Subtract)
     case .Star: emit_byte(.Multiply)
     case .Slash: emit_byte(.Divide)
+    case: return
+  }
+}
+
+literal :: proc() {
+  #partial switch parser.previous.type {
+    case .Nil: emit_byte(.Nil)
+    case .True: emit_byte(.True)
+    case .False: emit_byte(.False)
     case: return
   }
 }

@@ -62,15 +62,15 @@ mul :: proc(a: f64, b: f64) -> f64 { return a * b }
 div :: proc(a: f64, b: f64) -> f64 { return a / b }
 
 binary_op :: proc(op: proc(_: f64, _: f64) -> f64) -> bool {
-  b_f64, b_ok := pop().(f64)
-  a_f64, a_ok := pop().(f64) 
+  b_f64, b_ok := pop().as.(f64)
+  a_f64, a_ok := pop().as.(f64)
 
   if !a_ok || !b_ok {
     runtimeError("Operands must be numbers.")
     return false
   }
 
-  push(op(a_f64, b_f64))
+  push({type = .Number, as = op(a_f64, b_f64)})
   return true
 }
 
@@ -95,12 +95,12 @@ run :: proc() -> Interpret_Result {
         return .Ok
 
       case .Negate:
-        value, ok := pop().(f64)
+        value, ok := pop().as.(f64)
         if !ok {
           runtimeError("Operand must be a number.")
           return .Runtime_Error
         }
-        push(-value)
+        push({type = .Number, as = -value})
 
       case .Add: if !binary_op(add) { return .Runtime_Error }
       case .Subtract: if !binary_op(sub) { return .Runtime_Error }
@@ -108,8 +108,11 @@ run :: proc() -> Interpret_Result {
       case .Divide: if !binary_op(div) { return .Runtime_Error }
 
       case .Constant: push(read_const())
-      case: fmt.eprintfln("unknown opcode: %v", instruction)
+      case .Nil: push({type = .Nil, as = 0})
+      case .True: push({type = .Bool, as = true})
+      case .False: push({type = .Bool, as = false})
 
+      case: fmt.eprintfln("unknown opcode: %v", instruction)
     }
   }
   return .Ok
